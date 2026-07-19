@@ -2,23 +2,23 @@ CREATE OR REPLACE PACKAGE nkn_notifi_server
 IS
 --
 -- n1K@N 19.06.2024
--- 1) создание xml-файлов на сервере БД в указанной директории (pDIR) для СМС-оповещения о различных событиях
--- 2) отправка email о событиях в БД
+-- 1) СЃРѕР·РґР°РЅРёРµ xml-С„Р°Р№Р»РѕРІ РЅР° СЃРµСЂРІРµСЂРµ Р‘Р” РІ СѓРєР°Р·Р°РЅРЅРѕР№ РґРёСЂРµРєС‚РѕСЂРёРё (pDIR) РґР»СЏ РЎРњРЎ-РѕРїРѕРІРµС‰РµРЅРёСЏ Рѕ СЂР°Р·Р»РёС‡РЅС‹С… СЃРѕР±С‹С‚РёСЏС…
+-- 2) РѕС‚РїСЂР°РІРєР° email Рѕ СЃРѕР±С‹С‚РёСЏС… РІ Р‘Р”
 -- v1.0.0 05.12.2024
 --
-    id_atr_dog_sms NUMBER := 10000; -- id признака депоз.договора по отправке СМС
+    id_atr_dog_sms NUMBER := 10000; -- id РїСЂРёР·РЅР°РєР° РґРµРїРѕР·.РґРѕРіРѕРІРѕСЂР° РїРѕ РѕС‚РїСЂР°РІРєРµ РЎРњРЎ
 --
--- Процедура установки признака СМС-оповещения на договор
+-- РџСЂРѕС†РµРґСѓСЂР° СѓСЃС‚Р°РЅРѕРІРєРё РїСЂРёР·РЅР°РєР° РЎРњРЎ-РѕРїРѕРІРµС‰РµРЅРёСЏ РЅР° РґРѕРіРѕРІРѕСЂ
 --
     PROCEDURE Set_Dep_Sms_History(pDogident IN NUMBER, pDate IN DATE DEFAULT NULL, pStatus IN VARCHAR2 DEFAULT NULL);
     PROCEDURE Set_Dep_Sms_History(pSubject IN VARCHAR2, pDate IN DATE DEFAULT NULL, pStatus IN VARCHAR2 DEFAULT NULL);
     PROCEDURE Set_Dep_Sms_History(p_DogAcc IN VARCHAR2, pDate IN DATE DEFAULT NULL);
 --
--- генерация смс-файлов
+-- РіРµРЅРµСЂР°С†РёСЏ СЃРјСЃ-С„Р°Р№Р»РѕРІ
 --
     PROCEDURE Gen_Dep_Sms(pDIR IN VARCHAR2, pDate IN DATE);
 --
--- отправка email-письма с поддержкой аутентификации
+-- РѕС‚РїСЂР°РІРєР° email-РїРёСЃСЊРјР° СЃ РїРѕРґРґРµСЂР¶РєРѕР№ Р°СѓС‚РµРЅС‚РёС„РёРєР°С†РёРё
 --
   PROCEDURE Send_Mail (p_to        IN VARCHAR2,
                              p_from      IN VARCHAR2,
@@ -29,7 +29,7 @@ IS
                              p_login IN VARCHAR2,
                              p_passwd IN VARCHAR2);
 --    
--- Авто-оповещение на email
+-- РђРІС‚Рѕ-РѕРїРѕРІРµС‰РµРЅРёРµ РЅР° email
 --
   PROCEDURE Email_Notify(pFromMail IN VARCHAR2, 
                          pToMail IN VARCHAR2, 
@@ -43,7 +43,7 @@ END nkn_notifi_server;
 CREATE OR REPLACE PACKAGE BODY nkn_notifi_server
 IS
 --
--- Процедура установки признака СМС-оповещения на договор
+-- РџСЂРѕС†РµРґСѓСЂР° СѓСЃС‚Р°РЅРѕРІРєРё РїСЂРёР·РЅР°РєР° РЎРњРЎ-РѕРїРѕРІРµС‰РµРЅРёСЏ РЅР° РґРѕРіРѕРІРѕСЂ
 --
     PROCEDURE Set_Dep_Sms_History(pDogident IN NUMBER, pDate IN DATE DEFAULT NULL, pStatus IN VARCHAR2 DEFAULT NULL)
     IS
@@ -55,7 +55,7 @@ IS
                 (SELECT REPLACE(PH_FULL_NUM,' ','') FROM v_CLI_phone p
                     WHERE p.iCLInum = q.IDGVCLI
                         AND NVL(SMS,'N') = 'Y'
-                        AND ROWNUM = 1) AS tel_num -- номер тел. для СМС
+                        AND ROWNUM = 1) AS tel_num -- РЅРѕРјРµСЂ С‚РµР». РґР»СЏ РЎРњРЎ
             FROM DGV q
             WHERE q.iDGVident = pDogident;
         vStatus VARCHAR2(256);
@@ -67,15 +67,15 @@ IS
 
             IF v_tel_num IS NOT NULL THEN
                 CASE NVL(pStatus,'UNKNOWN')
-                    WHEN 'UNKNOWN' THEN vStatus := 'Не определено';
-                    WHEN 'IN_QUEUE' THEN vStatus := 'Находится в очереди';
-                    WHEN 'NEED_REPOST' THEN vStatus := 'Требует повторной отправки';
-                    WHEN 'TRANSMITED' THEN vStatus := 'Передано оператору';
-                    WHEN 'SUBMIT' THEN vStatus := 'Подтверждено оператором';
-                    WHEN 'REJECT' THEN vStatus := 'Отвергнуто оператором"';
-                    WHEN 'DELIVERED' THEN vStatus := 'Доставлено получателю';
-                    WHEN 'BUFFERED' THEN vStatus := 'Буферизировано оператором';
-                    WHEN 'DELIVERED_FAILURE' THEN vStatus := 'Доставка невозможна';
+                    WHEN 'UNKNOWN' THEN vStatus := 'РќРµ РѕРїСЂРµРґРµР»РµРЅРѕ';
+                    WHEN 'IN_QUEUE' THEN vStatus := 'РќР°С…РѕРґРёС‚СЃСЏ РІ РѕС‡РµСЂРµРґРё';
+                    WHEN 'NEED_REPOST' THEN vStatus := 'РўСЂРµР±СѓРµС‚ РїРѕРІС‚РѕСЂРЅРѕР№ РѕС‚РїСЂР°РІРєРё';
+                    WHEN 'TRANSMITED' THEN vStatus := 'РџРµСЂРµРґР°РЅРѕ РѕРїРµСЂР°С‚РѕСЂСѓ';
+                    WHEN 'SUBMIT' THEN vStatus := 'РџРѕРґС‚РІРµСЂР¶РґРµРЅРѕ РѕРїРµСЂР°С‚РѕСЂРѕРј';
+                    WHEN 'REJECT' THEN vStatus := 'РћС‚РІРµСЂРіРЅСѓС‚Рѕ РѕРїРµСЂР°С‚РѕСЂРѕРј"';
+                    WHEN 'DELIVERED' THEN vStatus := 'Р”РѕСЃС‚Р°РІР»РµРЅРѕ РїРѕР»СѓС‡Р°С‚РµР»СЋ';
+                    WHEN 'BUFFERED' THEN vStatus := 'Р‘СѓС„РµСЂРёР·РёСЂРѕРІР°РЅРѕ РѕРїРµСЂР°С‚РѕСЂРѕРј';
+                    WHEN 'DELIVERED_FAILURE' THEN vStatus := 'Р”РѕСЃС‚Р°РІРєР° РЅРµРІРѕР·РјРѕР¶РЅР°';
                 END CASE;
 
                 cMess := vStatus || '['|| v_tel_num ||']';
@@ -113,7 +113,7 @@ IS
         END IF;
     END;
 --
--- была ли успешная отправка смс по указанному договору в периоде от 14 до 3-х от даты окончания
+-- Р±С‹Р»Р° Р»Рё СѓСЃРїРµС€РЅР°СЏ РѕС‚РїСЂР°РІРєР° СЃРјСЃ РїРѕ СѓРєР°Р·Р°РЅРЅРѕРјСѓ РґРѕРіРѕРІРѕСЂСѓ РІ РїРµСЂРёРѕРґРµ РѕС‚ 14 РґРѕ 3-С… РѕС‚ РґР°С‚С‹ РѕРєРѕРЅС‡Р°РЅРёСЏ
 --
     FUNCTION Exists_Sms_History(pExtId IN NUMBER, pdDogEND IN DATE, pTelNum IN VARCHAR2)
     RETURN INTEGER -- 0/1
@@ -139,7 +139,7 @@ IS
         RETURN vret;
     END;
 --
--- генерация смс-файлов
+-- РіРµРЅРµСЂР°С†РёСЏ СЃРјСЃ-С„Р°Р№Р»РѕРІ
 --
     PROCEDURE Gen_Dep_Sms(pDIR IN VARCHAR2, pDate IN DATE)
     IS
@@ -147,25 +147,25 @@ IS
         cMess VARCHAR2(254);
         vKeyWord VARCHAR2(254) := 'deposit'; -- 05.12.2024
         CURSOR cDog IS
-            -- договора с указанной датой окончания срока
+            -- РґРѕРіРѕРІРѕСЂР° СЃ СѓРєР°Р·Р°РЅРЅРѕР№ РґР°С‚РѕР№ РѕРєРѕРЅС‡Р°РЅРёСЏ СЃСЂРѕРєР°
             SELECT
             iDGVident
             ,IDGVATREXTID
-            ,DDGVEND -- дата окончания дог.
-            ,LPAD(SUBSTR(q.IDGVNUM,-4),9,'*') AS IDGVNUM -- маскированный номер дог.
-            ,TO_CHAR(DOG_VALUE_P.Get_Cur_Proc_Report(q.iDGVident,q.DDGVEND+1,1),'FM9999999999990D90') AS proc -- % ставка
-            ,TO_CHAR(SYSDATE,'RRRRMMDD')||'_'||TO_CHAR(SYSDATE,'HH24MISS')||'_'||SUBSTR(CDGVACC,-9)||'.xml' AS file_name -- имя файла
-            ,(SELECT REPLACE(PH_FULL_NUM,' ','') FROM v_CLI_phone p WHERE p.iCLInum = q.IDGVCLI AND NVL(SMS,'N') = 'Y' AND ROWNUM = 1) AS tel_num -- номер тел. для СМС
+            ,DDGVEND -- РґР°С‚Р° РѕРєРѕРЅС‡Р°РЅРёСЏ РґРѕРі.
+            ,LPAD(SUBSTR(q.IDGVNUM,-4),9,'*') AS IDGVNUM -- РјР°СЃРєРёСЂРѕРІР°РЅРЅС‹Р№ РЅРѕРјРµСЂ РґРѕРі.
+            ,TO_CHAR(DOG_VALUE_P.Get_Cur_Proc_Report(q.iDGVident,q.DDGVEND+1,1),'FM9999999999990D90') AS proc -- % СЃС‚Р°РІРєР°
+            ,TO_CHAR(SYSDATE,'RRRRMMDD')||'_'||TO_CHAR(SYSDATE,'HH24MISS')||'_'||SUBSTR(CDGVACC,-9)||'.xml' AS file_name -- РёРјСЏ С„Р°Р№Р»Р°
+            ,(SELECT REPLACE(PH_FULL_NUM,' ','') FROM v_CLI_phone p WHERE p.iCLInum = q.IDGVCLI AND NVL(SMS,'N') = 'Y' AND ROWNUM = 1) AS tel_num -- РЅРѕРјРµСЂ С‚РµР». РґР»СЏ РЎРњРЎ
             FROM DGV q
-            WHERE IDGVSTATUS = 3 -- исполняемые
-            AND DDGVEND IS NOT NULL -- со сроком окончания
-            AND TRUNC(pDate) BETWEEN DDGVEND-14 AND DDGVEND-3 -- окончание от 14и до 3х дней
+            WHERE IDGVSTATUS = 3 -- РёСЃРїРѕР»РЅСЏРµРјС‹Рµ
+            AND DDGVEND IS NOT NULL -- СЃРѕ СЃСЂРѕРєРѕРј РѕРєРѕРЅС‡Р°РЅРёСЏ
+            AND TRUNC(pDate) BETWEEN DDGVEND-14 AND DDGVEND-3 -- РѕРєРѕРЅС‡Р°РЅРёРµ РѕС‚ 14Рё РґРѕ 3С… РґРЅРµР№
             ;
     BEGIN
         FOR rDog IN cDog LOOP
-            IF rDog.tel_num IS NULL THEN -- если не указан номер тел. с признаком СМС
-                cMess := 'Не найден телефон клиента для СМС';
-            ELSIF Exists_Sms_History(rDog.IDGVATREXTID,rDog.DDGVEND,rDog.tel_num) = 0 THEN -- если ранее не было успешной отправки СМС
+            IF rDog.tel_num IS NULL THEN -- РµСЃР»Рё РЅРµ СѓРєР°Р·Р°РЅ РЅРѕРјРµСЂ С‚РµР». СЃ РїСЂРёР·РЅР°РєРѕРј РЎРњРЎ
+                cMess := 'РќРµ РЅР°Р№РґРµРЅ С‚РµР»РµС„РѕРЅ РєР»РёРµРЅС‚Р° РґР»СЏ РЎРњРЎ';
+            ELSIF Exists_Sms_History(rDog.IDGVATREXTID,rDog.DDGVEND,rDog.tel_num) = 0 THEN -- РµСЃР»Рё СЂР°РЅРµРµ РЅРµ Р±С‹Р»Рѕ СѓСЃРїРµС€РЅРѕР№ РѕС‚РїСЂР°РІРєРё РЎРњРЎ
                 fHandle := UTL_FILE.FOPEN(pDIR, rDog.file_name, 'w');
                 UTL_FILE.PUT_LINE(fHandle, convert('<?xml version="1.0" encoding="windows-1251"?>', 'CL8MSWIN1251'));
                 UTL_FILE.PUT_LINE(fHandle, convert('<notices xmlns="http://adapter.rainbow.bifit.com/ibank/sms-notification">', 'CL8MSWIN1251'));
@@ -173,7 +173,7 @@ IS
                 UTL_FILE.PUT_LINE(fHandle, convert('<channel>0</channel>', 'CL8MSWIN1251'));
                 UTL_FILE.PUT_LINE(fHandle, convert('<address>'|| rDog.tel_num ||'</address>', 'CL8MSWIN1251'));
                 UTL_FILE.PUT_LINE(fHandle, convert('<subject>'||vKeyWord||'('|| rDog.iDGVident ||')</subject>', 'CL8MSWIN1251'));
-                UTL_FILE.PUT_LINE(fHandle, convert('<body>'|| TO_CHAR(rDog.DDGVEND,'DD.MM.RRRR') ||' срок по вкладу №'|| rDog.IDGVNUM ||'. Актуальные ставки на dtb1.ru', 'CL8MSWIN1251'));
+                UTL_FILE.PUT_LINE(fHandle, convert('<body>'|| TO_CHAR(rDog.DDGVEND,'DD.MM.RRRR') ||' СЃСЂРѕРє РїРѕ РІРєР»Р°РґСѓ в„–'|| rDog.IDGVNUM ||'. РђРєС‚СѓР°Р»СЊРЅС‹Рµ СЃС‚Р°РІРєРё РЅР° dtb1.ru', 'CL8MSWIN1251'));
                 UTL_FILE.PUT_LINE(fHandle, convert('(8888)37-25-88</body>', 'CL8MSWIN1251'));
                 UTL_FILE.PUT_LINE(fHandle, convert('</notice>', 'CL8MSWIN1251'));
                 UTL_FILE.PUT_LINE(fHandle, convert('</notices>', 'CL8MSWIN1251'));
@@ -182,12 +182,12 @@ IS
                 cMess := 'OK['|| rDog.tel_num ||']';
             END IF;
             IF cMess IS NOT NULL THEN
-                -- сохраняем историю смс в доп.атрибуте
+                -- СЃРѕС…СЂР°РЅСЏРµРј РёСЃС‚РѕСЂРёСЋ СЃРјСЃ РІ РґРѕРї.Р°С‚СЂРёР±СѓС‚Рµ
                 Set_Dep_Sms_History(rDog.iDGVident,pDate);
             END IF;
         END LOOP;
     EXCEPTION WHEN OTHERS THEN
-        RAISE_APPLICATION_ERROR(-20001, '[nkn_notifi_server.Gen_DOG_Sms] Ошибка генерации файлов СМС для Бифит: '||SQLERRM);
+        RAISE_APPLICATION_ERROR(-20001, '[nkn_notifi_server.Gen_DOG_Sms] РћС€РёР±РєР° РіРµРЅРµСЂР°С†РёРё С„Р°Р№Р»РѕРІ РЎРњРЎ РґР»СЏ Р‘РёС„РёС‚: '||SQLERRM);
     END;
     
   PROCEDURE Send_Mail (p_to        IN VARCHAR2,
@@ -203,9 +203,9 @@ IS
     l_mail_conn   UTL_SMTP.connection;
   BEGIN
       l_mail_conn := UTL_SMTP.open_connection(p_smtp_host, p_smtp_port);
-      -- привет
+      -- РїСЂРёРІРµС‚
       UTL_SMTP.ehlo(l_mail_conn, p_smtp_host);
-      -- аутентификация
+      -- Р°СѓС‚РµРЅС‚РёС„РёРєР°С†РёСЏ
       utl_smtp.command(l_mail_conn, 'AUTH LOGIN');
       utl_smtp.command(
           l_mail_conn
@@ -218,18 +218,18 @@ IS
       UTL_SMTP.mail(l_mail_conn, p_from);
       UTL_SMTP.rcpt(l_mail_conn, p_to);
       UTL_SMTP.open_data(l_mail_conn);
-      -- передача данных: заголовки
+      -- РїРµСЂРµРґР°С‡Р° РґР°РЅРЅС‹С…: Р·Р°РіРѕР»РѕРІРєРё
       UTL_SMTP.write_data(l_mail_conn, 'Date: ' || TO_CHAR(SYSDATE, 'dd MM yy hh24:mi:ss', 'NLS_DATE_LANGUAGE = RUSSIAN') || UTL_TCP.crlf);
       UTL_SMTP.write_data(l_mail_conn, 'From: ' || 'UpdateVersionNotice' || UTL_TCP.crlf);
       UTL_SMTP.write_data(l_mail_conn, 'To: ' || p_to || UTL_TCP.crlf);
       UTL_SMTP.write_raw_data(l_mail_conn, UTL_RAW.cast_to_raw('Subject: '||convert(p_subject, 'CL8MSWIN1251')||utl_tcp.CRLF));
-      -- передача данных: кодировки
+      -- РїРµСЂРµРґР°С‡Р° РґР°РЅРЅС‹С…: РєРѕРґРёСЂРѕРІРєРё
       UTL_SMTP.write_data(l_mail_conn, 'MIME-Version: 1.0' || UTL_TCP.crlf);
       UTL_SMTP.write_data(l_mail_conn, 'Content-Type: text/plain; charset="windows-1251"' || UTL_TCP.crlf);
       UTL_SMTP.write_data(l_mail_conn, 'Content-Transfer-Encoding: 8bit' || UTL_TCP.crlf);
-      -- передача данных: текст письма
+      -- РїРµСЂРµРґР°С‡Р° РґР°РЅРЅС‹С…: С‚РµРєСЃС‚ РїРёСЃСЊРјР°
       UTL_SMTP.write_raw_data(l_mail_conn, UTL_RAW.cast_to_raw(UTL_TCP.crlf || convert(p_message, 'CL8MSWIN1251')));
-      UTL_SMTP.write_raw_data(l_mail_conn, UTL_RAW.cast_to_raw(UTL_TCP.crlf || convert('-----'||CHR(10)||'Отправлено автоматически, не нужно отвечать на это письмо.', 'CL8MSWIN1251')));
+      UTL_SMTP.write_raw_data(l_mail_conn, UTL_RAW.cast_to_raw(UTL_TCP.crlf || convert('-----'||CHR(10)||'РћС‚РїСЂР°РІР»РµРЅРѕ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё, РЅРµ РЅСѓР¶РЅРѕ РѕС‚РІРµС‡Р°С‚СЊ РЅР° СЌС‚Рѕ РїРёСЃСЊРјРѕ.', 'CL8MSWIN1251')));
       UTL_SMTP.close_data(l_mail_conn);
       UTL_SMTP.quit(l_mail_conn);
   EXCEPTION when OTHERS THEN
